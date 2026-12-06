@@ -876,7 +876,12 @@ setInterval(() => {
   updateTheme("auto");
 }, 3600000);
 async function loadCreations() {
-  const list = document.getElementById("creations-list");
+  const list = document.querySelector("#creations-list");
+
+if (!list) {
+  console.error("Creations section not found");
+  return;
+}
 
   const { data, error } = await db
     .from("site_links")
