@@ -9,148 +9,248 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --accent: #8a755b;
+  --glass: rgba(255,255,255,.72);
+  --text: #39352f;
+}
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #30302d;
-  background: linear-gradient(135deg,#fff4df,#f6dfc5);
-  transition: background 1s;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: linear-gradient(135deg,#f7eee3,#e8ded0,#f9f3e9);
+  background-attachment: fixed;
+  transition: background 1s, color 1s;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 15% 15%,#ffffff80,transparent 35%),
+    radial-gradient(circle at 85% 75%,#ffffff60,transparent 35%);
 }
 
 header {
   text-align: center;
-  padding: 35px 15px 15px;
+  padding: 65px 15px 35px;
 }
 
 header h1 {
   font-family: Georgia, serif;
-  font-size: clamp(35px,7vw,58px);
+  font-size: clamp(42px,8vw,76px);
+  font-weight: normal;
+  letter-spacing: -2px;
   margin: 5px;
 }
 
-header p { color: #777; }
+header p {
+  font-size: 15px;
+  letter-spacing: 2px;
+  opacity: .7;
+}
 
 .container {
-  max-width: 750px;
-  margin: 20px auto;
+  max-width: 850px;
+  margin: auto;
   padding: 20px;
 }
 
 .card {
-  background: rgba(255,255,255,.85);
-  border-radius: 25px;
-  padding: 25px;
-  margin-bottom: 20px;
-  box-shadow: 0 8px 30px #00000012;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid #ffffffa0;
+  border-radius: 28px;
+  padding: 35px;
+  margin-bottom: 25px;
+  box-shadow: 0 15px 45px #59452a12;
+  animation: appear .8s ease both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .label {
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  font-size: 12px;
-  color: #927451;
-  font-weight: bold;
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.meal-name {
+  font-family: Georgia, serif;
+  font-size: clamp(32px,6vw,48px);
+  font-weight: normal;
+  margin: 18px 0;
 }
 
 .meal-image {
   width: 100%;
-  max-height: 350px;
+  max-height: 420px;
   object-fit: cover;
-  border-radius: 18px;
-  display: none;
-  margin: 15px 0;
-}
-
-.meal-name {
-  font-family: Georgia,serif;
-  font-size: 35px;
-  margin: 12px 0;
+  border-radius: 22px;
+  margin: 15px 0 25px;
+  box-shadow: 0 12px 30px #00000015;
 }
 
 .detail {
-  padding: 12px 0;
-  border-top: 1px solid #eee;
+  padding: 19px 0;
+  border-top: 1px solid #a58c7130;
+  line-height: 1.7;
 }
 
-button, input, textarea, select {
-  font: inherit;
+.detail strong {
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+
+.detail p {
+  opacity: .8;
 }
 
 button {
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 18px;
-  cursor: pointer;
-  background: #6c7955;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 25px;
+  background: #76644e;
   color: white;
-  margin: 5px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .25s;
 }
 
-button:hover { opacity: .85; }
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #00000020;
+}
 
 input, textarea, select {
   width: 100%;
-  padding: 13px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  margin: 7px 0 15px;
+  padding: 15px;
+  border-radius: 13px;
+  border: 1px solid #b9a58d60;
+  background: #ffffffb8;
+  font: inherit;
+  margin: 8px 0 18px;
+  outline: none;
 }
 
-textarea { min-height: 75px; }
+input:focus, textarea:focus, select:focus {
+  border-color: #927657;
+  box-shadow: 0 0 0 3px #92765720;
+}
 
-#adminPanel { display: none; }
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
 
-#adminPanel h2 {
-  font-family: Georgia,serif;
+#adminPanel h2,
+#loginPanel h2 {
+  font-family: Georgia, serif;
+  font-size: 30px;
 }
 
 footer {
   text-align: center;
-  padding: 25px;
-  color: #777;
+  padding: 35px;
+  font-family: Georgia, serif;
+  opacity: .65;
 }
 
-#status { font-size: 14px; }
+/* SEASONAL THEMES */
 
 body.summer {
-  background: linear-gradient(135deg,#fff5bc,#b9e8d2);
+  background: linear-gradient(135deg,#fff3c4,#c5e8d1,#f8dba9);
+  --accent: #9b783d;
 }
+
 body.spring {
-  background: linear-gradient(135deg,#fce0ed,#d9f1d5);
+  background: linear-gradient(135deg,#fce5ef,#d8efd9,#f8e5d4);
+  --accent: #a56d83;
 }
+
 body.fall {
-  background: linear-gradient(135deg,#f6d2a2,#bd805b);
+  background: linear-gradient(135deg,#e9c29a,#b87952,#e9d2ae);
+  --accent: #925b32;
 }
+
 body.halloween {
-  background: linear-gradient(135deg,#271b38,#8b4c26);
+  background: linear-gradient(135deg,#21192f,#58304d,#a15a2e);
   color: white;
+  --glass: rgba(45,33,55,.85);
+  --accent: #f5b56e;
 }
+
 body.thanksgiving {
-  background: linear-gradient(135deg,#e9bd88,#a65c35);
+  background: linear-gradient(135deg,#d6a16e,#9c573b,#e9c99c);
+  --accent: #92512e;
 }
+
 body.christmas {
-  background: linear-gradient(135deg,#d7eee2,#b9d8c5);
+  background: linear-gradient(135deg,#d9eee1,#a7cdbb,#f3e5d2);
+  --accent: #477b5b;
 }
+
 body.winter {
-  background: linear-gradient(135deg,#d9eafa,#f5faff);
+  background: linear-gradient(135deg,#d9eafa,#edf5fc,#d5e4f2);
+  --accent: #547c9b;
 }
+
 body.valentines {
-  background: linear-gradient(135deg,#ffe0e9,#e9b5c9);
+  background: linear-gradient(135deg,#ffe0e9,#e9b5c9,#fff0e9);
+  --accent: #a64d70;
 }
+
 body.easter {
-  background: linear-gradient(135deg,#eee0ff,#d6f2df);
+  background: linear-gradient(135deg,#e9dcff,#d7f0e1,#fff0cf);
+  --accent: #8764a3;
 }
 
 body.halloween .card {
-  background: #30263c;
-  color: white;
+  border-color: #ffffff20;
 }
-body.thanksgiving .card {
-  background: #fff0dc;
+
+body.halloween input,
+body.halloween textarea,
+body.halloween select {
+  color: #30263c;
 }
+
+@media(max-width:600px) {
+  header {
+    padding-top: 40px;
+  }
+
+  .card {
+    padding: 23px;
+    border-radius: 22px;
+  }
+
+  .container {
+    padding: 13px;
+  }
+}
+
 </style>
 </head>
 
