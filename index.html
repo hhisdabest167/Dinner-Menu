@@ -5,28 +5,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's For Dinner?</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-* {
-  box-sizing: border-box;
-}
+<style>
+* { box-sizing: border-box; }
 
 :root {
-  --accent: #8a755b;
-  --glass: rgba(255,255,255,.72);
-  --text: #39352f;
+  --accent: #8c7255;
+  --dark: #302c27;
+  --glass: rgba(255,255,255,.76);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: var(--text);
-  background: linear-gradient(135deg,#f7eee3,#e8ded0,#f9f3e9);
-  background-attachment: fixed;
-  transition: background 1s, color 1s;
+  font-family: "Segoe UI", sans-serif;
+  color: var(--dark);
+  background: linear-gradient(140deg,#eee4d7,#f9f4ed,#d9e1d5);
+  transition: background 1s,color 1s;
 }
 
 body::before {
@@ -34,179 +30,264 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -1;
   background:
-    radial-gradient(circle at 15% 15%,#ffffff80,transparent 35%),
-    radial-gradient(circle at 85% 75%,#ffffff60,transparent 35%);
+    radial-gradient(circle at 10% 10%,#ffffff90,transparent 35%),
+    radial-gradient(circle at 90% 80%,#ffffff70,transparent 35%);
+  z-index: -1;
 }
 
-header {
-  text-align: center;
-  padding: 65px 15px 35px;
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  background: #ffffff50;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid #ffffff80;
 }
 
-header h1 {
-  font-family: Georgia, serif;
-  font-size: clamp(42px,8vw,76px);
-  font-weight: normal;
-  letter-spacing: -2px;
-  margin: 5px;
+.logo {
+  font-family: Georgia,serif;
+  font-size: 25px;
 }
 
-header p {
-  font-size: 15px;
-  letter-spacing: 2px;
-  opacity: .7;
+.nav-date {
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
-.container {
-  max-width: 850px;
-  margin: auto;
+.hero {
+  max-width: 1250px;
+  margin: 55px auto;
   padding: 20px;
 }
 
-.card {
-  background: var(--glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid #ffffffa0;
-  border-radius: 28px;
-  padding: 35px;
-  margin-bottom: 25px;
-  box-shadow: 0 15px 45px #59452a12;
-  animation: appear .8s ease both;
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.label {
-  font-size: 11px;
+.eyebrow {
+  text-transform: uppercase;
   letter-spacing: 4px;
-  font-weight: 700;
+  font-size: 11px;
   color: var(--accent);
+  font-weight: bold;
 }
 
-.meal-name {
-  font-family: Georgia, serif;
-  font-size: clamp(32px,6vw,48px);
+.hero h1 {
+  font-family: Georgia,serif;
+  font-size: clamp(45px,8vw,85px);
   font-weight: normal;
-  margin: 18px 0;
+  margin: 15px 0;
+  letter-spacing: -3px;
 }
 
-.meal-image {
-  width: 100%;
-  max-height: 420px;
-  object-fit: cover;
-  border-radius: 22px;
-  margin: 15px 0 25px;
-  box-shadow: 0 12px 30px #00000015;
+.subtitle {
+  opacity: .7;
+  font-size: 16px;
 }
 
-.detail {
-  padding: 19px 0;
-  border-top: 1px solid #a58c7130;
-  line-height: 1.7;
+.dinner-layout {
+  display: grid;
+  grid-template-columns: 1.35fr .85fr;
+  gap: 25px;
+  margin-top: 40px;
 }
 
-.detail strong {
-  font-family: Georgia, serif;
-  font-size: 19px;
-}
-
-.detail p {
-  opacity: .8;
-}
-
-button {
-  border: none;
+.photo-panel {
+  min-height: 480px;
+  position: relative;
   border-radius: 30px;
-  padding: 14px 25px;
-  background: #76644e;
+  overflow: hidden;
+  background: linear-gradient(135deg,#b7a18a,#e8d7c3);
+  box-shadow: 0 20px 55px #49321b20;
+}
+
+.photo-panel img {
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 90px;
+}
+
+.photo-caption {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  padding: 17px;
+  border-radius: 18px;
+  background: #ffffffc9;
+  backdrop-filter: blur(15px);
+}
+
+.photo-caption small {
+  letter-spacing: 3px;
+  font-size: 10px;
+}
+
+.photo-caption h2 {
+  font-family: Georgia,serif;
+  font-size: 27px;
+  margin: 8px 0 0;
+}
+
+.info-panel {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid #ffffffa0;
+  border-radius: 30px;
+  padding: 35px;
+  box-shadow: 0 15px 45px #49321b12;
+}
+
+.info-panel h2 {
+  font-family: Georgia,serif;
+  font-size: 34px;
+  font-weight: normal;
+  margin: 12px 0 25px;
+}
+
+.food-detail {
+  border-top: 1px solid #927b5930;
+  padding: 20px 0;
+}
+
+.food-detail strong {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.food-detail p {
+  font-size: 16px;
+  line-height: 1.6;
+  opacity: .8;
+  margin-bottom: 0;
+}
+
+.message-box {
+  margin-top: 10px;
+  padding: 20px;
+  background: #ffffff65;
+  border-radius: 18px;
+  font-family: Georgia,serif;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.season-banner {
+  max-width: 1210px;
+  margin: 20px auto 70px;
+  padding: 30px;
+  border-radius: 25px;
+  background: var(--glass);
+  text-align: center;
+  border: 1px solid #ffffff90;
+}
+
+.season-banner h2 {
+  font-family: Georgia,serif;
+  font-size: 30px;
+  font-weight: normal;
+}
+
+.admin-button {
+  background: var(--dark);
   color: white;
-  font-size: 14px;
+  border: 0;
+  padding: 13px 23px;
+  border-radius: 30px;
   cursor: pointer;
-  transition: .25s;
 }
 
 button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px #00000020;
+  opacity: .8;
+  transform: translateY(-2px);
+}
+
+button {
+  transition: .2s;
+}
+
+#loginPanel, #adminPanel {
+  display: none;
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 30px;
+  border-radius: 25px;
+  background: var(--glass);
+  box-shadow: 0 15px 45px #00000012;
+}
+
+#adminPanel h2, #loginPanel h2 {
+  font-family: Georgia,serif;
 }
 
 input, textarea, select {
   width: 100%;
-  padding: 15px;
-  border-radius: 13px;
-  border: 1px solid #b9a58d60;
-  background: #ffffffb8;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid #cbbda9;
+  margin: 8px 0 17px;
   font: inherit;
-  margin: 8px 0 18px;
-  outline: none;
 }
 
-input:focus, textarea:focus, select:focus {
-  border-color: #927657;
-  box-shadow: 0 0 0 3px #92765720;
-}
+textarea { min-height: 80px; }
 
-textarea {
-  min-height: 90px;
-  resize: vertical;
-}
-
-#adminPanel h2,
-#loginPanel h2 {
-  font-family: Georgia, serif;
-  font-size: 30px;
+.action {
+  background: #76634e;
+  color: white;
+  border: 0;
+  border-radius: 25px;
+  padding: 13px 22px;
+  cursor: pointer;
 }
 
 footer {
   text-align: center;
   padding: 35px;
-  font-family: Georgia, serif;
   opacity: .65;
+  font-family: Georgia,serif;
 }
 
-/* SEASONAL THEMES */
+/* Seasonal designs */
 
 body.summer {
-  background: linear-gradient(135deg,#fff3c4,#c5e8d1,#f8dba9);
+  background: linear-gradient(135deg,#fff2bd,#d3e8bb,#f9d8a9);
   --accent: #9b783d;
 }
 
 body.spring {
-  background: linear-gradient(135deg,#fce5ef,#d8efd9,#f8e5d4);
+  background: linear-gradient(135deg,#fce0ec,#d5efd9,#f8e8cf);
   --accent: #a56d83;
 }
 
 body.fall {
-  background: linear-gradient(135deg,#e9c29a,#b87952,#e9d2ae);
+  background: linear-gradient(135deg,#edc69c,#bb8058,#e8d2ad);
   --accent: #925b32;
 }
 
 body.halloween {
-  background: linear-gradient(135deg,#21192f,#58304d,#a15a2e);
+  background: linear-gradient(135deg,#20182e,#53304b,#a45b2b);
   color: white;
   --glass: rgba(45,33,55,.85);
   --accent: #f5b56e;
 }
 
 body.thanksgiving {
-  background: linear-gradient(135deg,#d6a16e,#9c573b,#e9c99c);
+  background: linear-gradient(135deg,#d6a16e,#99553a,#e9c99c);
   --accent: #92512e;
 }
 
 body.christmas {
-  background: linear-gradient(135deg,#d9eee1,#a7cdbb,#f3e5d2);
+  background: linear-gradient(135deg,#d9eee1,#a8cbb8,#f1e3d1);
   --accent: #477b5b;
 }
 
@@ -225,28 +306,65 @@ body.easter {
   --accent: #8764a3;
 }
 
-body.halloween .card {
-  border-color: #ffffff20;
+body.halloween .info-panel,
+body.halloween .season-banner {
+  border-color: #ffffff25;
 }
 
-body.halloween input,
-body.halloween textarea,
-body.halloween select {
-  color: #30263c;
+body.halloween .message-box {
+  background: #ffffff15;
 }
 
-@media(max-width:600px) {
-  header {
-    padding-top: 40px;
+body.halloween .photo-caption {
+  color: #302c27;
+}
+
+/* Floating seasonal decorations */
+
+#decorations {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.decoration {
+  position: absolute;
+  top: -40px;
+  font-size: 22px;
+  animation: floatDown linear infinite;
+  opacity: .7;
+}
+
+@keyframes floatDown {
+  from { transform: translateY(-40px) rotate(0deg); }
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+@media(max-width:850px) {
+  .dinner-layout {
+    grid-template-columns: 1fr;
   }
 
-  .card {
-    padding: 23px;
-    border-radius: 22px;
+  .photo-panel, .photo-panel img {
+    min-height: 340px;
   }
 
-  .container {
-    padding: 13px;
+  .hero {
+    margin: 25px auto;
+  }
+
+  .hero h1 {
+    letter-spacing: -2px;
+  }
+
+  .info-panel {
+    padding: 25px;
+  }
+
+  .season-banner {
+    margin: 20px;
   }
 }
 </style>
@@ -254,113 +372,147 @@ body.halloween select {
 
 <body>
 
-<header>
-  <h1>🍽️ What's For Dinner?</h1>
-  <p id="greeting">Making dinner plans a little easier.</p>
-</header>
+<div id="decorations"></div>
 
-<main class="container">
+<nav>
+  <div class="logo">What's For Dinner?</div>
+  <div class="nav-date" id="navDate"></div>
+</nav>
 
-  <section class="card">
-    <div class="label">TONIGHT'S DINNER</div>
+<main class="hero">
 
-    <h2 class="meal-name" id="meal">Coming soon!</h2>
+  <div class="eyebrow" id="todayLabel">TONIGHT AT HOME</div>
 
-    <img id="mealImage" class="meal-image" alt="Tonight's dinner">
+  <h1>Gather around<br>the table.</h1>
 
-    <div class="detail">
-      <strong>🥗 Sides</strong>
-      <p id="sides">Check back soon!</p>
+  <p class="subtitle">Good food. Good company. Another reason to gather.</p>
+
+  <div class="dinner-layout">
+
+    <div class="photo-panel">
+
+      <div class="photo-placeholder" id="placeholder">🍽️</div>
+
+      <img id="mealImage" alt="Tonight's dinner">
+
+      <div class="photo-caption">
+        <small>TONIGHT'S MENU</small>
+        <h2 id="meal">Something delicious is coming...</h2>
+      </div>
+
     </div>
 
-    <div class="detail">
-      <strong>🍰 Dessert</strong>
-      <p id="dessert">Not announced yet</p>
+    <div class="info-panel">
+
+      <div class="eyebrow">THE MENU</div>
+
+      <h2>Made for tonight.</h2>
+
+      <div class="food-detail">
+        <strong>🥗 THE SIDES</strong>
+        <p id="sides">Coming soon...</p>
+      </div>
+
+      <div class="food-detail">
+        <strong>🍰 SOMETHING SWEET</strong>
+        <p id="dessert">Coming soon...</p>
+      </div>
+
+      <div class="message-box" id="message">
+        A good meal is even better when shared.
+      </div>
+
+      <p id="updated" style="font-size:11px;opacity:.55;margin-top:20px"></p>
+
     </div>
 
-    <div class="detail">
-      <strong>💌 Kitchen message</strong>
-      <p id="message">Hope everyone has a wonderful dinner!</p>
-    </div>
-
-    <p id="updated" style="font-size:12px;color:#888"></p>
-  </section>
-
-  <section class="card" style="text-align:center">
-    <div class="label">A LITTLE SOMETHING EXTRA</div>
-    <h2 id="seasonTitle">Seasonal vibes</h2>
-    <p id="seasonMessage">Enjoy the season!</p>
-  </section>
-
-  <section class="card" style="text-align:center">
-    <button onclick="showLogin()">🔐 Admin Login</button>
-  </section>
-
-  <section class="card" id="loginPanel" style="display:none">
-    <h2>Admin Login</h2>
-    <form id="loginForm">
-      <label>Email</label>
-      <input id="email" type="email" required>
-
-      <label>Password</label>
-      <input id="password" type="password" required>
-
-      <button type="submit">Log In</button>
-    </form>
-    <p id="loginStatus"></p>
-  </section>
-
-  <section class="card" id="adminPanel">
-    <h2>⚙️ Dinner Dashboard</h2>
-    <p>Welcome to your kitchen dashboard!</p>
-
-    <label>Tonight's dinner</label>
-    <input id="editMeal" placeholder="Example: Chicken Alfredo">
-
-    <label>Sides</label>
-    <textarea id="editSides" placeholder="Example: Garlic bread and salad"></textarea>
-
-    <label>Dessert</label>
-    <input id="editDessert" placeholder="Example: Brownies">
-
-    <label>Meal picture URL</label>
-    <input id="editImage" placeholder="Paste an image URL">
-
-    <label>Kitchen message</label>
-    <textarea id="editMessage" placeholder="Dinner is ready at 6!"></textarea>
-
-    <label>Website theme</label>
-    <select id="editTheme">
-      <option value="auto">Automatic seasonal themes</option>
-      <option value="summer">Summer</option>
-      <option value="spring">Spring</option>
-      <option value="fall">Fall</option>
-      <option value="halloween">Halloween</option>
-      <option value="thanksgiving">Thanksgiving</option>
-      <option value="christmas">Christmas</option>
-      <option value="winter">Winter</option>
-      <option value="valentines">Valentine's Day</option>
-      <option value="easter">Easter</option>
-    </select>
-
-    <button onclick="saveDinner()">💾 Save Changes</button>
-    <button onclick="logout()">Log Out</button>
-    <p id="saveStatus"></p>
-  </section>
+  </div>
 
 </main>
 
+<section class="season-banner">
+  <div class="eyebrow">THE SEASON</div>
+  <h2 id="seasonTitle">A little seasonal magic</h2>
+  <p id="seasonMessage">Enjoy every moment around the table.</p>
+</section>
+
+<div style="text-align:center;margin-bottom:35px">
+  <button class="admin-button" onclick="showLogin()">Admin Login</button>
+</div>
+
+<section id="loginPanel">
+
+  <h2>Welcome back.</h2>
+  <p>Sign in to manage tonight's menu.</p>
+
+  <form id="loginForm">
+    <label>Email</label>
+    <input id="email" type="email" required>
+
+    <label>Password</label>
+    <input id="password" type="password" required>
+
+    <button class="action" type="submit">Sign In</button>
+  </form>
+
+  <p id="loginStatus"></p>
+
+</section>
+
+<section id="adminPanel">
+
+  <h2>Kitchen Dashboard</h2>
+  <p>Manage what's happening at the dinner table.</p>
+
+  <label>Dinner</label>
+  <input id="editMeal" placeholder="Tonight's main meal">
+
+  <label>Sides</label>
+  <textarea id="editSides" placeholder="Add sides"></textarea>
+
+  <label>Dessert</label>
+  <input id="editDessert" placeholder="Add dessert">
+
+  <label>Meal image URL</label>
+  <input id="editImage" placeholder="Paste an image URL">
+
+  <label>Kitchen message</label>
+  <textarea id="editMessage" placeholder="A message for everyone"></textarea>
+
+  <label>Website theme</label>
+  <select id="editTheme">
+    <option value="auto">Automatic seasonal themes</option>
+    <option value="summer">Summer</option>
+    <option value="spring">Spring</option>
+    <option value="fall">Fall</option>
+    <option value="halloween">Halloween</option>
+    <option value="thanksgiving">Thanksgiving</option>
+    <option value="christmas">Christmas</option>
+    <option value="winter">Winter</option>
+    <option value="valentines">Valentine's Day</option>
+    <option value="easter">Easter</option>
+  </select>
+
+  <button class="action" onclick="saveDinner()">Save Dinner</button>
+  <button class="action" onclick="logout()">Log Out</button>
+
+  <p id="saveStatus"></p>
+
+</section>
+
 <footer>
-  Made with love ❤️
-  <br>
   What's For Dinner?
+  <br><br>
+  Made with love ❤️
 </footer>
 
 <script>
-// SUPABASE CONNECTION
+
+// DATABASE CONNECTION
 
 const SUPABASE_URL = "https://ftlnmqhfdqgahddoqbfd.supabase.co";
 
+// Use your existing Supabase publishable key here.
 const SUPABASE_KEY = "sb_publishable__BPJlmoq9R8EHadOr5w5Kw_Wb3Am2Dl";
 
 const db = window.supabase.createClient(
@@ -370,38 +522,120 @@ const db = window.supabase.createClient(
 
 let dinnerID = null;
 
-// SEASONAL THEMES
+// DATE
 
-function getSeason() {
-  const date = new Date();
-  const month = date.getMonth();
-  const day = date.getDate();
+function updateDate() {
+  const now = new Date();
 
-  if (month === 11 && day <= 26) return "christmas";
-  if (month === 9 && day === 31) return "halloween";
-  if (month === 9) return "fall";
-  if (month === 10) return "thanksgiving";
-  if (month === 11) return "winter";
-  if (month <= 1) return "winter";
-  if (month >= 2 && month <= 4) return "spring";
-  if (month >= 5 && month <= 7) return "summer";
+  document.getElementById("navDate").textContent =
+    now.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+
+  document.getElementById("todayLabel").textContent =
+    now.toLocaleDateString("en-US", {
+      weekday: "long"
+    }).toUpperCase() + " AT HOME";
+}
+
+updateDate();
+
+// AUTOMATIC HOLIDAY THEMES
+
+function getTheme() {
+  const now = new Date();
+  const month = now.getMonth();
+  const day = now.getDate();
+
+  // Valentine's Day
+  if (month === 1 && day >= 10 && day <= 16)
+    return "valentines";
+
+  // Halloween season
+  if (month === 9 && day >= 1)
+    return day === 31 ? "halloween" : "fall";
+
+  // Thanksgiving: fourth Thursday of November
+  if (month === 10) {
+    const thanksgiving = new Date(now.getFullYear(), 10, 1);
+    while (
+      thanksgiving.getDay() !== 4 ||
+      thanksgiving.getDate() < 22
+    ) {
+      thanksgiving.setDate(thanksgiving.getDate() + 1);
+    }
+
+    if (day >= thanksgiving.getDate() - 6)
+      return "thanksgiving";
+
+    return "fall";
+  }
+
+  // Christmas season
+  if (month === 11 && day <= 25)
+    return "christmas";
+
+  if (month === 11 || month === 0)
+    return "winter";
+
+  // Easter season, approximate spring theme
+  if (month === 2 && day >= 20)
+    return "easter";
+
+  if (month >= 2 && month <= 4)
+    return "spring";
+
+  if (month >= 5 && month <= 7)
+    return "summer";
+
   return "fall";
 }
 
 const seasonalInfo = {
-  summer: ["☀️ Summer Time", "Sunshine and good food!"],
-  spring: ["🌷 Spring Has Sprung", "Fresh air and fresh beginnings!"],
-  fall: ["🍂 Fall Favorites", "Cozy nights and delicious dinners!"],
-  halloween: ["🎃 Spooky Season", "Something delicious is cooking!"],
-  thanksgiving: ["🦃 Thanksgiving Season", "Gather around the table!"],
-  christmas: ["🎄 Merry Christmas Season", "Making the season delicious!"],
-  winter: ["❄️ Winter Wonderland", "Warm meals and cozy nights!"],
-  valentines: ["❤️ Valentine's Day", "Sharing good food and love!"],
-  easter: ["🐣 Happy Easter Season", "Springtime treats and family meals!"]
+  summer: ["☀️ Summer Days", "Sunshine, good food and long evenings."],
+  spring: ["🌷 Hello Spring", "Fresh beginnings and lovely meals."],
+  fall: ["🍂 Cozy Fall Days", "Warm food and cozy nights."],
+  halloween: ["🎃 Spooky Season", "Something delicious is cooking."],
+  thanksgiving: ["🦃 Gather Together", "Grateful hearts and full plates."],
+  christmas: ["🎄 Christmas Season", "Making memories around the table."],
+  winter: ["❄️ Winter Wonderland", "Warm meals and cozy nights."],
+  valentines: ["❤️ Love Is On The Menu", "Sharing good food and good company."],
+  easter: ["🐣 Easter Season", "Springtime treats and family meals."]
 };
 
+function makeDecorations(theme) {
+  const decorations = document.getElementById("decorations");
+  decorations.innerHTML = "";
+
+  const symbols = {
+    summer: ["☀️","🌼","🌿"],
+    spring: ["🌸","🌷","🦋"],
+    fall: ["🍂","🍁","🌰"],
+    halloween: ["🎃","🦇","👻"],
+    thanksgiving: ["🍂","🦃","🍁"],
+    christmas: ["❄️","⭐","🎄"],
+    winter: ["❄️","❄️","✨"],
+    valentines: ["❤️","💕","🌹"],
+    easter: ["🐣","🌷","🌼"]
+  };
+
+  const items = symbols[theme] || symbols.summer;
+
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement("div");
+    el.className = "decoration";
+    el.textContent = items[i % items.length];
+    el.style.left = Math.random() * 100 + "%";
+    el.style.animationDuration = (8 + Math.random() * 12) + "s";
+    el.style.animationDelay = (-Math.random() * 15) + "s";
+    decorations.appendChild(el);
+  }
+}
+
 function updateTheme(theme) {
-  const active = theme === "auto" ? getSeason() : theme;
+  const active = theme === "auto" ? getTheme() : theme;
 
   document.body.className = active;
 
@@ -409,11 +643,11 @@ function updateTheme(theme) {
 
   document.getElementById("seasonTitle").textContent = info[0];
   document.getElementById("seasonMessage").textContent = info[1];
+
+  makeDecorations(active);
 }
 
-updateTheme("auto");
-
-// DINNER DISPLAY
+// DINNER DATA
 
 async function loadDinner() {
   const { data, error } = await db
@@ -425,76 +659,83 @@ async function loadDinner() {
 
   if (error) {
     document.getElementById("meal").textContent =
-      "Couldn't load dinner right now.";
+      "Dinner information unavailable.";
     return;
   }
 
-  if (!data) return;
+  if (!data) {
+    updateTheme("auto");
+    return;
+  }
 
   dinnerID = data.id;
 
   document.getElementById("meal").textContent =
-    data.meal || "Coming soon!";
+    data.meal || "Dinner coming soon!";
 
   document.getElementById("sides").textContent =
-    data.sides || "Check back soon!";
+    data.sides || "Coming soon";
 
   document.getElementById("dessert").textContent =
-    data.dessert || "Not announced yet";
+    data.dessert || "Coming soon";
 
   document.getElementById("message").textContent =
-    data.message || "Hope everyone has a wonderful dinner!";
+    data.message || "A good meal is even better when shared.";
+
+  document.getElementById("updated").textContent =
+    "Last updated " + new Date(data.updated_at).toLocaleString();
 
   const img = document.getElementById("mealImage");
+  const placeholder = document.getElementById("placeholder");
 
   if (data.image_url) {
-    img.src = data.image_url;
     img.style.display = "block";
-    img.onerror = () => img.style.display = "none";
+    img.src = data.image_url;
+    placeholder.style.display = "none";
+
+    img.onerror = () => {
+      img.style.display = "none";
+      placeholder.style.display = "grid";
+    };
   } else {
     img.style.display = "none";
+    placeholder.style.display = "grid";
   }
 
-  if (data.updated_at) {
-    document.getElementById("updated").textContent =
-      "Last updated: " + new Date(data.updated_at).toLocaleString();
-  }
-
-  const theme = data.theme || "auto";
-
-  updateTheme(theme);
+  updateTheme(data.theme || "auto");
 
   document.getElementById("editMeal").value = data.meal || "";
   document.getElementById("editSides").value = data.sides || "";
   document.getElementById("editDessert").value = data.dessert || "";
   document.getElementById("editImage").value = data.image_url || "";
   document.getElementById("editMessage").value = data.message || "";
-  document.getElementById("editTheme").value = theme;
+  document.getElementById("editTheme").value = data.theme || "auto";
 }
 
-// ADMIN LOGIN
+// LOGIN
 
 function showLogin() {
   document.getElementById("loginPanel").style.display = "block";
+  document.getElementById("loginPanel").scrollIntoView({
+    behavior: "smooth"
+  });
 }
 
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-
   const { error } = await db.auth.signInWithPassword({
-    email,
-    password
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
   });
 
   document.getElementById("loginStatus").textContent =
-    error ? error.message : "Login successful!";
+    error ? error.message : "Welcome back!";
 
   if (!error) {
     document.getElementById("loginPanel").style.display = "none";
     document.getElementById("adminPanel").style.display = "block";
+    await loadDinner();
   }
 });
 
@@ -505,7 +746,7 @@ async function saveDinner() {
 
   if (!user) {
     document.getElementById("saveStatus").textContent =
-      "Please log in first.";
+      "Please sign in first.";
     return;
   }
 
@@ -543,12 +784,12 @@ async function saveDinner() {
   }
 
   document.getElementById("saveStatus").textContent =
-    "Dinner saved successfully! ❤️";
+    "Dinner updated successfully! ❤️";
 
-  loadDinner();
+  await loadDinner();
 }
 
-// LOG OUT
+// LOGOUT
 
 async function logout() {
   await db.auth.signOut();
@@ -557,7 +798,7 @@ async function logout() {
   document.getElementById("loginPanel").style.display = "none";
 }
 
-// CHECK LOGIN STATUS
+// RESTORE LOGIN
 
 async function checkLogin() {
   const { data: { session } } = await db.auth.getSession();
@@ -567,16 +808,22 @@ async function checkLogin() {
   }
 }
 
-checkLogin();
-loadDinner();
+// START
 
-// AUTOMATIC DAILY THEME REFRESH
+updateTheme("auto");
+loadDinner();
+checkLogin();
+
+// REFRESH DINNER AND SEASONAL THEME
 
 setInterval(() => {
   loadDinner();
 }, 60000);
 
+setInterval(() => {
+  updateTheme("auto");
+}, 3600000);
+
 </script>
 </body>
 </html>
-
