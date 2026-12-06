@@ -1,1 +1,484 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's For Dinner?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #30302d;
+  background: linear-gradient(135deg,#fff4df,#f6dfc5);
+  transition: background 1s;
+}
+
+header {
+  text-align: center;
+  padding: 35px 15px 15px;
+}
+
+header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(35px,7vw,58px);
+  margin: 5px;
+}
+
+header p { color: #777; }
+
+.container {
+  max-width: 750px;
+  margin: 20px auto;
+  padding: 20px;
+}
+
+.card {
+  background: rgba(255,255,255,.85);
+  border-radius: 25px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 30px #00000012;
+}
+
+.label {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 12px;
+  color: #927451;
+  font-weight: bold;
+}
+
+.meal-image {
+  width: 100%;
+  max-height: 350px;
+  object-fit: cover;
+  border-radius: 18px;
+  display: none;
+  margin: 15px 0;
+}
+
+.meal-name {
+  font-family: Georgia,serif;
+  font-size: 35px;
+  margin: 12px 0;
+}
+
+.detail {
+  padding: 12px 0;
+  border-top: 1px solid #eee;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  background: #6c7955;
+  color: white;
+  margin: 5px;
+}
+
+button:hover { opacity: .85; }
+
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  margin: 7px 0 15px;
+}
+
+textarea { min-height: 75px; }
+
+#adminPanel { display: none; }
+
+#adminPanel h2 {
+  font-family: Georgia,serif;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+}
+
+#status { font-size: 14px; }
+
+body.summer {
+  background: linear-gradient(135deg,#fff5bc,#b9e8d2);
+}
+body.spring {
+  background: linear-gradient(135deg,#fce0ed,#d9f1d5);
+}
+body.fall {
+  background: linear-gradient(135deg,#f6d2a2,#bd805b);
+}
+body.halloween {
+  background: linear-gradient(135deg,#271b38,#8b4c26);
+  color: white;
+}
+body.thanksgiving {
+  background: linear-gradient(135deg,#e9bd88,#a65c35);
+}
+body.christmas {
+  background: linear-gradient(135deg,#d7eee2,#b9d8c5);
+}
+body.winter {
+  background: linear-gradient(135deg,#d9eafa,#f5faff);
+}
+body.valentines {
+  background: linear-gradient(135deg,#ffe0e9,#e9b5c9);
+}
+body.easter {
+  background: linear-gradient(135deg,#eee0ff,#d6f2df);
+}
+
+body.halloween .card {
+  background: #30263c;
+  color: white;
+}
+body.thanksgiving .card {
+  background: #fff0dc;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🍽️ What's For Dinner?</h1>
+  <p id="greeting">Making dinner plans a little easier.</p>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <div class="label">TONIGHT'S DINNER</div>
+
+    <h2 class="meal-name" id="meal">Coming soon!</h2>
+
+    <img id="mealImage" class="meal-image" alt="Tonight's dinner">
+
+    <div class="detail">
+      <strong>🥗 Sides</strong>
+      <p id="sides">Check back soon!</p>
+    </div>
+
+    <div class="detail">
+      <strong>🍰 Dessert</strong>
+      <p id="dessert">Not announced yet</p>
+    </div>
+
+    <div class="detail">
+      <strong>💌 Kitchen message</strong>
+      <p id="message">Hope everyone has a wonderful dinner!</p>
+    </div>
+
+    <p id="updated" style="font-size:12px;color:#888"></p>
+  </section>
+
+  <section class="card" style="text-align:center">
+    <div class="label">A LITTLE SOMETHING EXTRA</div>
+    <h2 id="seasonTitle">Seasonal vibes</h2>
+    <p id="seasonMessage">Enjoy the season!</p>
+  </section>
+
+  <section class="card" style="text-align:center">
+    <button onclick="showLogin()">🔐 Admin Login</button>
+  </section>
+
+  <section class="card" id="loginPanel" style="display:none">
+    <h2>Admin Login</h2>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" required>
+
+      <label>Password</label>
+      <input id="password" type="password" required>
+
+      <button type="submit">Log In</button>
+    </form>
+    <p id="loginStatus"></p>
+  </section>
+
+  <section class="card" id="adminPanel">
+    <h2>⚙️ Dinner Dashboard</h2>
+    <p>Welcome to your kitchen dashboard!</p>
+
+    <label>Tonight's dinner</label>
+    <input id="editMeal" placeholder="Example: Chicken Alfredo">
+
+    <label>Sides</label>
+    <textarea id="editSides" placeholder="Example: Garlic bread and salad"></textarea>
+
+    <label>Dessert</label>
+    <input id="editDessert" placeholder="Example: Brownies">
+
+    <label>Meal picture URL</label>
+    <input id="editImage" placeholder="Paste an image URL">
+
+    <label>Kitchen message</label>
+    <textarea id="editMessage" placeholder="Dinner is ready at 6!"></textarea>
+
+    <label>Website theme</label>
+    <select id="editTheme">
+      <option value="auto">Automatic seasonal themes</option>
+      <option value="summer">Summer</option>
+      <option value="spring">Spring</option>
+      <option value="fall">Fall</option>
+      <option value="halloween">Halloween</option>
+      <option value="thanksgiving">Thanksgiving</option>
+      <option value="christmas">Christmas</option>
+      <option value="winter">Winter</option>
+      <option value="valentines">Valentine's Day</option>
+      <option value="easter">Easter</option>
+    </select>
+
+    <button onclick="saveDinner()">💾 Save Changes</button>
+    <button onclick="logout()">Log Out</button>
+    <p id="saveStatus"></p>
+  </section>
+
+</main>
+
+<footer>
+  Made with love ❤️
+  <br>
+  What's For Dinner?
+</footer>
+
+<script>
+// SUPABASE CONNECTION
+
+const SUPABASE_URL = "https://ftlnmqhfdqgahddoqbfd.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable__BPJlmoq9R8EHadOr5w5Kw_Wb3Am2Dl";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let dinnerID = null;
+
+// SEASONAL THEMES
+
+function getSeason() {
+  const date = new Date();
+  const month = date.getMonth();
+  const day = date.getDate();
+
+  if (month === 11 && day <= 26) return "christmas";
+  if (month === 9 && day === 31) return "halloween";
+  if (month === 9) return "fall";
+  if (month === 10) return "thanksgiving";
+  if (month === 11) return "winter";
+  if (month <= 1) return "winter";
+  if (month >= 2 && month <= 4) return "spring";
+  if (month >= 5 && month <= 7) return "summer";
+  return "fall";
+}
+
+const seasonalInfo = {
+  summer: ["☀️ Summer Time", "Sunshine and good food!"],
+  spring: ["🌷 Spring Has Sprung", "Fresh air and fresh beginnings!"],
+  fall: ["🍂 Fall Favorites", "Cozy nights and delicious dinners!"],
+  halloween: ["🎃 Spooky Season", "Something delicious is cooking!"],
+  thanksgiving: ["🦃 Thanksgiving Season", "Gather around the table!"],
+  christmas: ["🎄 Merry Christmas Season", "Making the season delicious!"],
+  winter: ["❄️ Winter Wonderland", "Warm meals and cozy nights!"],
+  valentines: ["❤️ Valentine's Day", "Sharing good food and love!"],
+  easter: ["🐣 Happy Easter Season", "Springtime treats and family meals!"]
+};
+
+function updateTheme(theme) {
+  const active = theme === "auto" ? getSeason() : theme;
+
+  document.body.className = active;
+
+  const info = seasonalInfo[active] || seasonalInfo.summer;
+
+  document.getElementById("seasonTitle").textContent = info[0];
+  document.getElementById("seasonMessage").textContent = info[1];
+}
+
+updateTheme("auto");
+
+// DINNER DISPLAY
+
+async function loadDinner() {
+  const { data, error } = await db
+    .from("dinner")
+    .select("*")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    document.getElementById("meal").textContent =
+      "Couldn't load dinner right now.";
+    return;
+  }
+
+  if (!data) return;
+
+  dinnerID = data.id;
+
+  document.getElementById("meal").textContent =
+    data.meal || "Coming soon!";
+
+  document.getElementById("sides").textContent =
+    data.sides || "Check back soon!";
+
+  document.getElementById("dessert").textContent =
+    data.dessert || "Not announced yet";
+
+  document.getElementById("message").textContent =
+    data.message || "Hope everyone has a wonderful dinner!";
+
+  const img = document.getElementById("mealImage");
+
+  if (data.image_url) {
+    img.src = data.image_url;
+    img.style.display = "block";
+    img.onerror = () => img.style.display = "none";
+  } else {
+    img.style.display = "none";
+  }
+
+  if (data.updated_at) {
+    document.getElementById("updated").textContent =
+      "Last updated: " + new Date(data.updated_at).toLocaleString();
+  }
+
+  const theme = data.theme || "auto";
+
+  updateTheme(theme);
+
+  document.getElementById("editMeal").value = data.meal || "";
+  document.getElementById("editSides").value = data.sides || "";
+  document.getElementById("editDessert").value = data.dessert || "";
+  document.getElementById("editImage").value = data.image_url || "";
+  document.getElementById("editMessage").value = data.message || "";
+  document.getElementById("editTheme").value = theme;
+}
+
+// ADMIN LOGIN
+
+function showLogin() {
+  document.getElementById("loginPanel").style.display = "block";
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  document.getElementById("loginStatus").textContent =
+    error ? error.message : "Login successful!";
+
+  if (!error) {
+    document.getElementById("loginPanel").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+  }
+});
+
+// SAVE DINNER
+
+async function saveDinner() {
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) {
+    document.getElementById("saveStatus").textContent =
+      "Please log in first.";
+    return;
+  }
+
+  const dinner = {
+    meal: document.getElementById("editMeal").value,
+    sides: document.getElementById("editSides").value,
+    dessert: document.getElementById("editDessert").value,
+    image_url: document.getElementById("editImage").value,
+    message: document.getElementById("editMessage").value,
+    theme: document.getElementById("editTheme").value,
+    updated_at: new Date().toISOString()
+  };
+
+  let result;
+
+  if (dinnerID) {
+    result = await db
+      .from("dinner")
+      .update(dinner)
+      .eq("id", dinnerID);
+  } else {
+    result = await db
+      .from("dinner")
+      .insert(dinner)
+      .select()
+      .single();
+
+    if (result.data) dinnerID = result.data.id;
+  }
+
+  if (result.error) {
+    document.getElementById("saveStatus").textContent =
+      "Error: " + result.error.message;
+    return;
+  }
+
+  document.getElementById("saveStatus").textContent =
+    "Dinner saved successfully! ❤️";
+
+  loadDinner();
+}
+
+// LOG OUT
+
+async function logout() {
+  await db.auth.signOut();
+
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("loginPanel").style.display = "none";
+}
+
+// CHECK LOGIN STATUS
+
+async function checkLogin() {
+  const { data: { session } } = await db.auth.getSession();
+
+  if (session) {
+    document.getElementById("adminPanel").style.display = "block";
+  }
+}
+
+checkLogin();
+loadDinner();
+
+// AUTOMATIC DAILY THEME REFRESH
+
+setInterval(() => {
+  loadDinner();
+}, 60000);
+
+</script>
+</body>
+</html>
+
