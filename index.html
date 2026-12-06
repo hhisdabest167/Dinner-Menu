@@ -547,7 +547,20 @@ body.halloween .photo-caption {
 
   <button class="action" onclick="saveDinner()">Save Dinner</button>
   <button class="action" onclick="logout()">Log Out</button>
+<hr>
 
+<h3>My Other Creations</h3>
+<p>Add websites to the bottom of your homepage.</p>
+
+<label>Website name</label>
+<input id="newLinkTitle" placeholder="Example: My New Website">
+
+<label>Website URL</label>
+<input id="newLinkUrl" type="url" placeholder="https://example.com">
+
+<button class="action" onclick="addCreation()">Add Website</button>
+
+<p id="linkStatus"></p>
   <p id="saveStatus"></p>
 
 </section>
@@ -910,7 +923,32 @@ if (!list) {
     list.textContent = "More creations coming soon!";
   }
 }
+async function addCreation() {
+  const title = document.getElementById("newLinkTitle").value.trim();
+  const url = document.getElementById("newLinkUrl").value.trim();
+  const status = document.getElementById("linkStatus");
 
+  if (!title || !url) {
+    status.textContent = "Fill in both boxes!";
+    return;
+  }
+
+  const { error } = await db
+    .from("site_links")
+    .insert([{ title, url, sort_order: 0 }]);
+
+  if (error) {
+    status.textContent = "Couldn't add website.";
+    console.error(error);
+    return;
+  }
+
+  status.textContent = "Website added!";
+  document.getElementById("newLinkTitle").value = "";
+  document.getElementById("newLinkUrl").value = "";
+
+  await loadCreations();
+}
 window.addEventListener("DOMContentLoaded", loadCreations);
 </script>
 <section id="other-creations" class="other-creations">
